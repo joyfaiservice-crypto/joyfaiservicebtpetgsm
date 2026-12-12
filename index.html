@@ -3,79 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Service Joyfai - Fête, BTP, GSM - Bénin</title>
+<title>Service Joyfai - Bénin</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;margin:0;background:#f2f2f2;text-align:center}
 header{background:#6a1b9a;color:white;padding:20px}
-header h1{margin:0;font-size:32px}
-header p{margin:5px 0}
 .box{background:white;margin:15px;padding:20px;border-radius:12px;text-align:left}
-.box h2{margin:0 0 8px 0;color:#333}
-.btn{display:block;background:#25D366;color:white;padding:15px;margin:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:18px}
-.btn-pi{display:block;background:#6a1b9a;color:white;padding:16px;margin:10px 15px;border-radius:10px;border:none;width:calc(100% - 30px);font-weight:bold;font-size:19px;cursor:pointer}
+.btn-pi{display:block;background:#6a1b9a;color:white;padding:16px;margin:10px 15px;border-radius:10px;border:none;width:calc(100% - 30px);font-weight:bold;font-size:19px}
+.btn-test{display:block;background:orange;color:white;padding:14px;margin:10px 15px;border-radius:10px;border:none;width:calc(100% - 30px);font-weight:bold;font-size:17px}
 input{width:calc(100% - 30px);padding:14px;margin:10px 15px;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center}
 #status{margin:10px 15px;color:#6a1b9a;font-weight:bold}
-footer{padding:15px;color:#555}
+.btn{display:block;background:#25D366;color:white;padding:15px;margin:10px 15px;border-radius:10px;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
+<header><h1>SERVICE JOYFAI</h1><p>Lieu : Fête - BTP - GSM - Bénin</p></header>
+<div class="box"><h2>📍 Location Fête</h2><p>Chaises, tables, bâches, sonorisation à Abomey-Calavi et Cotonou.</p></div>
+<div class="box"><h2>🏗️ BTP</h2><p>Construction, rénovation, maçonnerie, peinture.</p></div>
+<div class="box"><h2>📱 GSM</h2><p>Vente téléphones, accessoires, réparation.</p></div>
+<div class="box"><h2>💜 Réseau Pi</h2><p>Vente et achat de Pi.</p></div>
 
-<header>
-<h1>SERVICE JOYFAI</h1>
-<p>Lieu : Fête - BTP - GSM - Bénin</p>
-<p>Vente, Achat, Échange des Pi et des services</p>
-</header>
-
-<div class="box">
-<h2>📍 Location Fête</h2>
-<p>Chaises, tables, bâches, sonorisation pour vos fêtes à Abomey-Calavi et Cotonou.</p>
-</div>
-
-<div class="box">
-<h2>🏗️ BTP</h2>
-<p>Construction, rénovation, maçonnerie, peinture, devis gratuit.</p>
-</div>
-
-<div class="box">
-<h2>📱 GSM</h2>
-<p>Vente de téléphones, accessoires, réparation, déblocage.</p>
-</div>
-
-<div class="box">
-<h2>💜 Réseau Pi</h2>
-<p>Vente et achat de Pi. Paiement sécurisé avec Pi Network.</p>
-</div>
-
-<h3>💜 Payer avec Pi - VRAI PAIEMENT</h3>
-<p>Entre le montant en Pi, puis clique sur le bouton violet :</p>
-
-<input type="number" id="montant" value="1" min="0.1" step="0.1" placeholder="Montant en Pi">
-<button class="btn-pi" onclick="payerAvecPi()">💜 Payer avec Pi</button>
-<p id="status">Connecte-toi pour payer avec Pi</p>
-
-<a class="btn" href="https://wa.me/22900000000?text=Bonjour%20Joyfai,%20je%20veux%20un%20service">💬 Commander sur WhatsApp</a>
-
-<footer>
-<p>Abomey-Calavi, Bénin</p>
-<p>© 2026 Service Joyfai</p>
-</footer>
+<h3>💜 Payer avec Pi</h3>
+<input type="number" id="montant" value="1" min="0.1" step="0.1">
+<button class="btn-test" id="btnTest">🟠 1 - CLIQUE ICI POUR TESTER LE BOUTON</button>
+<button class="btn-pi" id="btnPayer">💜 2 - Payer avec Pi</button>
+<p id="status">En attente...</p>
+<a class="btn" href="https://wa.me/22900000000">💬 Commander sur WhatsApp</a>
+<p>Abomey-Calavi, Bénin - © 2026 Service Joyfai</p>
 
 <script>
-// 1. Initialisation Pi - sandbox: false = vrai Pi
-Pi.init({ version: "2.0", sandbox: false });
+document.getElementById('status').innerText = "Page chargée. Pi dispo ? " + (typeof Pi !== 'undefined' ? "OUI" : "NON - Ouvre dans Pi Browser");
 
-let user = null;
+// BOUTON TEST - doit TOUJOURS marcher
+document.getElementById('btnTest').addEventListener('click', function(){
+  alert('BOUTON MARCHE ! Le clic passe.');
+  document.getElementById('status').innerText = "Bouton test OK. Maintenant teste le bouton Pi.";
+});
 
-async function payerAvecPi() {
-  const montant = parseFloat(document.getElementById('montant').value);
-  const status = document.getElementById('status');
-  if (!montant || montant <= 0) {
-    status.innerText = "❌ Entre un montant correct";
+// BOUTON PAYER
+document.getElementById('btnPayer').addEventListener('click', async function(){
+  var status = document.getElementById('status');
+  var montant = parseFloat(document.getElementById('montant').value);
+  status.innerText = "Tu as cliqué ! Montant: " + montant;
+  alert('Tu as cliqué sur Payer, montant: ' + montant);
+
+  if (typeof Pi === 'undefined') {
+    alert('ERREUR: Pi non détecté. Tu dois ouvrir dans Pi Browser, pas Chrome.');
+    status.innerText = "ERREUR: Pi non détecté";
     return;
   }
-
   try {
-    status.innerText = "⏳ Connexion à Pi...";
-
-    // 2.
+    Pi.init({ version: "2.0", sandbox: true });
+    status.innerText = "Connexion Pi...";
+    const auth = await Pi.authenticate(['username','payments'], function(p){ return p; });
+    status.innerText = "Bonjour " + auth.user.username;
+    alert('Connecté: ' + auth.user.username);
+    const payment = await Pi.createPayment({ amount: montant, memo: "Service Joyfai", metadata: {} }, {
+      onReadyForServerApproval: function(id){ status.innerText = "En attente approbation: " + id; },
+      onReadyForServerCompletion: function(id, txid){ status.innerText = "Payé ! " + txid; },
+      onCancel: function(){ status.innerText = "Annulé"; },
+      onError: function(e){ status.innerText = "Erreur Pi: " + e.message; alert("Erreur Pi: " + e.message); }
+    });
+  } catch(err) {
+    status.innerText = "Erreur: " + err.message;
+    alert("Erreur: " + err.message);
+  }
+});
+</script>
+</body>
+</html>
