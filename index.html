@@ -3,56 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Service Joyfai - Bénin</title>
+<title>Joyfai Service BTP - Payez en Pi</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{font-family:Arial;margin:0;background:#f2f2f2;text-align:center}
-header{background:#6a1b9a;color:white;padding:20px}
-.box{background:white;margin:15px;padding:20px;border-radius:10px}
-.btn-pi{display:block;background:#6a1b9a;color:white;padding:15px;margin:10px;border:none;border-radius:8px;font-size:18px;width:100%}
-input{width:90%;padding:14px;font-size:18px;text-align:center}
-#status{margin:10px;padding:10px;color:#6a1b9a;font-weight:bold}
+body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;text-align:center}
+header{background:#6a1b9a;color:#fff;padding:20px}
+.card{background:#fff;margin:15px;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+button{background:#6a1b9a;color:#fff;border:0;padding:14px 25px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;width:100%}
+button:disabled{background:#ccc}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+#status{margin-top:15px;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>SERVICE JOYFAI</h1><p>GSM - Vente téléphones, accessoires, réparation.</p></header>
-<div class="box"><h2>Payer avec Pi</h2>
-<input type="number" id="montant" value="2" min="0.1" step="0.1">
-<button class="btn-pi" id="btnPayer">Payer avec Pi</button>
-<p id="status">En attente...</p>
+<header>
+<h1>🏗️ Joyfai Service BTP</h1>
+<p>Construction - Rénovation - Devis - Payez en Pi</p>
+</header>
+
+<div class="card">
+<h2>Demande de Service</h2>
+<select id="service">
+<option value="Devis Gratuit">Devis Gratuit - 0.5 Pi</option>
+<option value="Petite Réparation">Petite Réparation - 2 Pi</option>
+<option value="Rénovation">Rénovation - 10 Pi</option>
+<option value="Construction">Construction - 50 Pi</option>
+</select>
+<input id="name" placeholder="Ton nom complet">
+<input id="phone" placeholder="Ton numéro WhatsApp">
+<input id="desc" placeholder="Décris ton besoin...">
+<button id="payBtn" onclick="payWithPi()">Payer avec Pi 💜</button>
+<div id="status"></div>
 </div>
-<div class="box"><a href="https://wa.me/22900000000" style="display:block;background:#25D366;color:white;padding:15px;border-radius:8px;text-decoration:none;font-size:18px">Commander sur WhatsApp</a></div>
-<p>Abomey-Calavi, Bénin - 2026 Service Joyfai</p>
+
+<div class="card">
+<p>✅ Paiement sécurisé via Pi Network Testnet</p>
+<p>📍 Abomey-Calavi, Bénin</p>
+<p>📞 WhatsApp : Joyfai Service</p>
+</div>
+
 <script>
-document.getElementById('btnPayer').addEventListener('click', async function() {
-  var status = document.getElementById('status');
-  var montant = parseFloat(document.getElementById('montant').value);
-  if (!montant || montant <= 0) { alert('Entre un montant'); return; }
-  if (typeof Pi === 'undefined') { alert('Ouvre ce site dans Pi Browser, pas dans Chrome'); status.innerText = 'Ouvre dans Pi Browser'; return; }
-  try {
-    status.innerText = 'Connexion Pi...';
-    Pi.init({ version: "2.0", sandbox: true });
-    const auth = await Pi.authenticate(['username','payments'], function(p){});
-    status.innerText = 'Bonjour ' + auth.user.username;
-    const payment = await Pi.createPayment({ amount: montant, memo: 'Paiement Service Joyfai', metadata: { montant: montant } }, {
-      onReadyForServerApproval: async function(paymentId) {
-        status.innerText = 'Approbation...';
-        await fetch('/api/payment/approve', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: paymentId }) });
-      },
-      onReadyForServerCompletion: async function(paymentId, txid) {
-        status.innerText = 'Confirmation...';
-        await fetch('/api/payment/complete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: paymentId, txid: txid }) });
-        status.innerText = 'Paiement reussi !';
-        alert('Paiement reussi ! Merci');
-      },
-      onCancel: async function(paymentId) {
-        await fetch('/api/payment/cancel', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: paymentId }) });
-        status.innerText = 'Paiement annule';
-      },
-      onError: function(e) { status.innerText = 'Erreur: ' + e.message; }
-    });
-  } catch(err) { status.innerText = 'Erreur: ' + err.message; alert('Erreur: ' + err.message); }
-});
-</script>
-</body>
-</html>
+const API_BASE = "https://joyfaiservicebtpetgsm.vercel.app";
+Pi.init({ version: "2.0", sandbox: true });
+
+const prices = {
+  "Devis Gratuit": 0.5,
+  "Petite Réparation": 2,
+  "Rénovation": 10,
+  "Construction": 50
