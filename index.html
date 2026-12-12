@@ -16,19 +16,19 @@ input{width:90%;padding:14px;font-size:18px;text-align:center}
 </head>
 <body>
 <header><h1>SERVICE JOYFAI</h1><p>GSM - Vente téléphones, accessoires, réparation.</p></header>
-<div class="box"><h2>💜 Réseau Pi</h2><p>Vente et achat de Pi.</p><h2>💜 Payer avec Pi</h2>
+<div class="box"><h2>Payer avec Pi</h2>
 <input type="number" id="montant" value="2" min="0.1" step="0.1">
-<button class="btn-pi" id="btnPayer">💜 Payer avec Pi</button>
+<button class="btn-pi" id="btnPayer">Payer avec Pi</button>
 <p id="status">En attente...</p>
 </div>
-<div class="box"><a href="https://wa.me/22900000000" style="display:block;background:#25D366;color:white;padding:15px;border-radius:8px;text-decoration:none;font-size:18px">💬 Commander sur WhatsApp</a></div>
-<p>Abomey-Calavi, Bénin - © 2026 Service Joyfai</p>
+<div class="box"><a href="https://wa.me/22900000000" style="display:block;background:#25D366;color:white;padding:15px;border-radius:8px;text-decoration:none;font-size:18px">Commander sur WhatsApp</a></div>
+<p>Abomey-Calavi, Bénin - 2026 Service Joyfai</p>
 <script>
 document.getElementById('btnPayer').addEventListener('click', async function() {
   var status = document.getElementById('status');
   var montant = parseFloat(document.getElementById('montant').value);
   if (!montant || montant <= 0) { alert('Entre un montant'); return; }
-  if (typeof Pi === 'undefined') { alert('ERREUR: Ouvre ce site dans Pi Browser, pas dans Chrome'); status.innerText = 'Ouvre dans Pi Browser'; return; }
+  if (typeof Pi === 'undefined') { alert('Ouvre ce site dans Pi Browser, pas dans Chrome'); status.innerText = 'Ouvre dans Pi Browser'; return; }
   try {
     status.innerText = 'Connexion Pi...';
     Pi.init({ version: "2.0", sandbox: true });
@@ -42,12 +42,12 @@ document.getElementById('btnPayer').addEventListener('click', async function() {
       onReadyForServerCompletion: async function(paymentId, txid) {
         status.innerText = 'Confirmation...';
         await fetch('/api/payment/complete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: paymentId, txid: txid }) });
-        status.innerText = '✅ Paiement réussi !';
-        alert('Paiement réussi ! Merci');
+        status.innerText = 'Paiement reussi !';
+        alert('Paiement reussi ! Merci');
       },
       onCancel: async function(paymentId) {
         await fetch('/api/payment/cancel', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: paymentId }) });
-        status.innerText = 'Paiement annulé';
+        status.innerText = 'Paiement annule';
       },
       onError: function(e) { status.innerText = 'Erreur: ' + e.message; }
     });
