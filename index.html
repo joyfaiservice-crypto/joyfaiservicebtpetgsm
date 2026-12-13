@@ -3,50 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Joyfai BTP</title>
+<title>Joyfai Service BTP et GSM</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;text-align:center;background:#F8F7FF;margin:0;padding:15px}
+h1{color:#6B21A8}
+.card{background:white;border:1px solid #DDD6FE;border-radius:12px;padding:12px;margin:10px 0;text-align:left}
+.card b{color:#4C1D95;font-size:17px}
+button{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;margin-top:8px}
+.pay{background:#6B21A8;color:white}
+.wa{background:#16A34A;color:white}
+select,input{width:100%;padding:12px;border-radius:8px;border:1px solid #ccc;margin-top:8px;font-size:15px}
+</style>
 </head>
-<body style="font-family:Arial;text-align:center;padding:20px">
-<h1>Joyfai Service BTP</h1>
-<select id="service" style="padding:12px;width:100%">
-<option value="Devis Gratuit">Devis Gratuit - 0.5 Pi</option>
-<option value="Petite Réparation">Petite Réparation - 2 Pi</option>
-<option value="Rénovation">Rénovation - 10 Pi</option>
-<option value="Construction">Construction - 50 Pi</option>
+<body>
+<h1>JOYFAI SERVICE</h1>
+<p><b>BTP • GSM • JP EXCHANGE</b><br>Abomey-Calavi • Bénin • Rapide & Fiable</p>
+
+<div class="card"><b>1. JP EXCHANGE - Crypto</b><br>Achat / Vente / Echange Pi, USDT, BTC, ETH<br>FCFA / Mobile Money</div>
+<div class="card"><b>2. Location Fêtes</b><br>Bâches, Chaises, Tables pour fêtes et cérémonies</div>
+<div class="card"><b>3. Matériaux Construction</b><br>Ciment, Sable, Gravier, Fer...</div>
+<div class="card"><b>4. BTP</b><br>Construction / Rénovation maison</div>
+<div class="card"><b>5. GSM</b><br>Vente Accessoires GSM - Chargeurs, Coques, Ecouteurs<br><small>Pas de réparation</small></div>
+<div class="card"><b>6. Voitures & Motos</b><br>Location et Achat</div>
+<div class="card"><b>7. Ustensiles de Cuisine</b><br>Vente et Location - Marmites, Casseroles, Plats...</div>
+
+<label>Choisis ton service :</label>
+<select id="service">
+<option>JP EXCHANGE - Acheter Crypto</option>
+<option>JP EXCHANGE - Vendre Crypto</option>
+<option>JP EXCHANGE - Echanger Crypto</option>
+<option>Location Fêtes - Bâches, Chaises, Tables</option>
+<option>Matériaux Construction</option>
+<option>BTP - Construction / Rénovation</option>
+<option>GSM - Accessoires</option>
+<option>Voitures & Motos - Location / Achat</option>
+<option>Ustensiles de Cuisine - Vente / Location</option>
 </select>
-<br><br>
-<button onclick="pay()" style="padding:15px;width:100%;background:#6a1b9a;color:#fff;border:0;border-radius:8px;font-size:18px">Payer avec Pi</button>
+<input id="detail" placeholder="Ex: 2 bâches + 20 chaises pour samedi, ou 100 USDT">
+<button class="pay" onclick="pay()">Payer avec Pi</button>
 <p id="status"></p>
+<a href="https://wa.me/229XXXXXXXXX?text=Bonjour Joyfai Service, je veux commander : "><button class="wa">Commander sur WhatsApp</button></a>
+<p style="font-size:12px;color:#666">Remplace 229XXXXXXXXX par ton vrai numéro WhatsApp dans le code</p>
+
 <script>
-const API = "https://joyfaiservicebtpetgsm.vercel.app/api/paiement";
-Pi.init({ version: "2.0", sandbox: true });
-const prices = { "Devis Gratuit":0.5, "Petite Réparation":2, "Rénovation":10, "Construction":50 };
+Pi.init({version:"2.0", sandbox:false});
 async function pay(){
-  const service = document.getElementById('service').value;
-  const status = document.getElementById('status');
-  status.innerText = "Connexion...";
   try{
-    await Pi.createPayment({ amount: prices[service], memo: "Joyfai - "+service, metadata:{service:service} }, {
-      onReadyForServerApproval: async (id)=>{
-        const r = await fetch(API+'/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:id})});
-        if(!(await r.json()).success) throw new Error("Approve échoué");
-      },
-      onReadyForServerCompletion: async (id,txid)=>{
-        const r = await fetch(API+'/api/paiement/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:id,txid:txid})});
-        if(!(await r.json()).success) throw new Error("Complete échoué");
-        status.innerText = "✅ Paiement réussi !";
-      },
-      onCancel: async (id)=>{
-        await fetch(API+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:id})});
-        status.innerText = "Paiement annulé";
-      },
-      onError: (e)=>{ status.innerText = "Erreur: "+e.message; }
+    document.getElementById("status").innerText="Connexion Pi...";
+    const auth = await Pi.authenticate(['username','payments','wallet_address'], onIncomplete);
+    document.getElementById("status").innerText="Bonjour "+auth.user.username+" - Création paiement...";
+    const service = document.getElementById("service").value;
+    const detail = document.getElementById("detail").value;
+    await Pi.createPayment({
+      amount: 1,
+      memo: "Joyfai Service: "+service+" - "+detail,
+      metadata: {service: service, detail: detail}
+    }, {
+      onReadyForServerApproval: (id)=>{ document.getElementById("status").innerText="Paiement en attente... ID: "+id; },
+      onReadyForServerCompletion: (id,txid)=>{ document.getElementById("status").innerText="Paiement réussi ! Merci "+auth.user.username; },
+      onCancel: (id)=>{ document.getElementById("status").innerText="Paiement annulé"; },
+      onError: (e)=>{ document.getElementById("status").innerText="Erreur: "+e; }
     });
-  }catch(e){ status.innerText = "Erreur: "+e.message; }
+  }catch(e){ document.getElementById("status").innerText="Erreur: "+e; }
 }
-async function onIncomplete(p){
-  await fetch(API+'/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:p.identifier,txid:p.transaction.txid})});
-}
+function onIncomplete(p){ console.log("Paiement incomplet", p); }
 </script>
 </body>
 </html>
